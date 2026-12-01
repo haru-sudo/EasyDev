@@ -16,6 +16,24 @@ function RepoEditor({ repo, onChange }: { repo: Repository; onChange: (r: Reposi
   const { t } = useTranslation();
   const [form, setForm] = useState({ ...repo, protectedText: repo.protectedPaths.join('\n') });
   const [saved, setSaved] = useState(false);
+  const [syncing, setSyncing] = useState(false);
+  const [syncError, setSyncError] = useState<string | null>(null);
+  // Re-read the description from GitHub and save it right away (other unsaved edits in the form are kept).
+  const syncDescription = async () => {
+    setSyncing(true);
+    setSyncError(null);
+    try {
+      const r = await post<{ repositories: Repository[] }>(`/api/admin/repositories/${repo.id}/sync-description`, {});
+      const fresh = r.repositories.find((x) => x.id === repo.id);
+      if (fresh) setForm((f) => ({ ...f, description: fresh.description }));
+      onChange(r.repositories);
+      setSaved(true);
+    } catch (e) {
+      setSyncError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setSyncing(false);
+    }
+  };
   const save = async () => {
     const r = await patch<{ repositories: Repository[] }>(`/api/admin/repositories/${repo.id}`, {
       baseBranch: form.baseBranch,
@@ -36,11 +54,17 @@ function RepoEditor({ repo, onChange }: { repo: Repository; onChange: (r: Reposi
       </summary>
       <div className="mt-4 space-y-3">
         {saved && <Alert kind="success">{t('common.saved')}</Alert>}
+        {syncError && <Alert kind="error">{syncError}</Alert>}
         <div className="grid gap-3 sm:grid-cols-2">
           <Field label={t('admin.github.baseBranch')}><input className="input" value={form.baseBranch} onChange={(e) => setForm({ ...form, baseBranch: e.target.value })} /></Field>
           <label className="flex items-center gap-2 pt-6 text-sm"><input type="checkbox" checked={form.enabled} onChange={(e) => setForm({ ...form, enabled: e.target.checked })} /> {t('admin.github.enabledRepo')}</label>
         </div>
-        <Field label={t('admin.github.description')}><input className="input" value={form.description ?? ''} onChange={(e) => setForm({ ...form, description: e.target.value })} /></Field>
+        <Field label={t('admin.github.description')}>
+          <div className="flex gap-2">
+            <input className="input flex-1" value={form.description ?? ''} onChange={(e) => setForm({ ...form, description: e.target.value })} />
+            <button type="button" className="btn-secondary shrink-0" disabled={syncing} onClick={syncDescription}>{syncing ? <Spinner /> : t('admin.github.syncDescription')}</button>
+          </div>
+        </Field>
         <Field label={t('admin.github.guidance')}><textarea className="input min-h-[90px]" value={form.guidance ?? ''} onChange={(e) => setForm({ ...form, guidance: e.target.value })} /></Field>
         <Field label={t('admin.github.protected')}><textarea className="input min-h-[90px] font-mono text-xs" value={form.protectedText} onChange={(e) => setForm({ ...form, protectedText: e.target.value })} /></Field>
         <Field label={t('admin.github.previewConfig')} help={t('admin.github.previewHelp')}>

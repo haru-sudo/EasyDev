@@ -421,6 +421,7 @@ const ja = {
       repos: '登録済みリポジトリ',
       baseBranch: 'ベースブランチ',
       description: 'メンバー向けの説明',
+      syncDescription: 'GitHubの説明で更新',
       guidance: 'AIへの指示（コーディング規約・注意点など）',
       protected: '保護するパス（AIが変更できない・1行に1つ）',
       previewConfig: 'プレビュー設定（YAML）',

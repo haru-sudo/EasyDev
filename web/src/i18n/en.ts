@@ -206,7 +206,7 @@ const en: Messages = {
       create: 'Create the GitHub App', org: 'Organisation (leave blank for a personal account)', created: 'GitHub App "{{slug}}" is configured.',
       install: 'Install on repositories', installations: 'Repositories the app can access', register: 'Register', registered: 'Registered',
       noInstallations: 'The app is not installed anywhere yet.', webhook: 'Webhook URL', repos: 'Registered repositories', baseBranch: 'Base branch',
-      description: 'Description for members', guidance: 'Instructions for the AI (coding rules, cautions, …)',
+      description: 'Description for members', syncDescription: 'Update from GitHub', guidance: 'Instructions for the AI (coding rules, cautions, …)',
       protected: 'Protected paths (the AI cannot change them, one per line)', previewConfig: 'Preview settings (YAML)',
       previewHelp: 'A .easydev.yml file in the repository takes priority. Leave blank to auto-detect.', enabledRepo: 'Visible to members',
       remove: 'Remove', manual: 'Configure an existing GitHub App manually', appId: 'App ID', privateKey: 'Private key (.pem contents)', webhookSecret: 'Webhook secret',

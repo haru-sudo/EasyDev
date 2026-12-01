@@ -422,6 +422,17 @@ final class AdminController extends Controller
         return $this->repositories($req);
     }
 
+    /** Re-reads the repository description from GitHub (the one shown to members on "New change"). */
+    public function syncRepositoryDescription(Request $req): Response
+    {
+        $this->requireAdmin();
+        $id = $req->intParam('id');
+        $r = $this->app->db()->one('SELECT * FROM repositories WHERE id = ?', [$id]) ?? throw HttpException::notFound();
+        $info = $this->app->repos()->repository((int) $r['installation_id'], (string) $r['owner'], (string) $r['name']);
+        $this->app->db()->update('repositories', ['description' => $info['description'] ?? null], 'id = ?', [$id]);
+        return $this->repositories($req);
+    }
+
     public function deleteRepository(Request $req): Response
     {
         $this->requireAdmin();

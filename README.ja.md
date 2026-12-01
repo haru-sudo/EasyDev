@@ -67,12 +67,12 @@ graph LR
     M --> APP
     M --- WC
     A --> APP
-    A -->|レビュー・マージ| GH
+    A -->|"レビュー・マージ"| GH
     APP -->|"AI の呼び出し（APIキーはサーバーだけ）"| CLAUDE
     APP -->|"取得・コミット・PR 作成"| GH
-    GH -->|Webhook（審査状況）| APP
+    GH -->|"Webhook（審査状況）"| APP
     APP --> SLACK
-    APP -->|OpenID Connect / OAuth| IDP
+    APP -->|"OpenID Connect / OAuth"| IDP
 ```
 
 - **AI と一緒に改修**するときは、リポジトリのファイル・AI のツール（読む・探す・書く・コマンド実行）・プレビューが**メンバーのブラウザの中**（[WebContainer](https://webcontainers.io/)）で動きます。サーバーは Claude API の中継と GitHub の操作だけをします。

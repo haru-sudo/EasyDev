@@ -67,12 +67,12 @@ graph LR
     M --> APP
     M --- WC
     A --> APP
-    A -->|review · merge| GH
+    A -->|"review · merge"| GH
     APP -->|"AI calls (API key stays on the server)"| CLAUDE
     APP -->|"read · commit · open PR"| GH
-    GH -->|webhooks (review status)| APP
+    GH -->|"webhooks (review status)"| APP
     APP --> SLACK
-    APP -->|OpenID Connect / OAuth| IDP
+    APP -->|"OpenID Connect / OAuth"| IDP
 ```
 
 - **Build it together**: repository files, the AI's tools (read, search, edit, run commands) and previews run **in the member's browser** inside a [WebContainer](https://webcontainers.io/). The server only relays Claude API calls and talks to GitHub.

@@ -14,36 +14,59 @@ final class Conversation
 
     public function __construct(private Database $db, private int $taskId) {}
 
-    /** @return list<array{id:int, role:string, content:array<int,mixed>, created_at:int}> */
+    /** @return list<array{id:int, role:string, content:array<int,mixed>, created_at:int, user_id:?int}> */
     public function all(): array
     {
-        $rows = $this->db->all('SELECT id, role, content, created_at FROM messages WHERE task_id = ? ORDER BY id', [$this->taskId]);
+        $rows = $this->db->all('SELECT id, role, content, created_at, user_id FROM messages WHERE task_id = ? ORDER BY id', [$this->taskId]);
         return array_map(static fn (array $r): array => [
             'id' => (int) $r['id'],
             'role' => (string) $r['role'],
             'content' => (array) json_decode((string) $r['content'], true),
             'created_at' => (int) $r['created_at'],
+            'user_id' => $r['user_id'] !== null ? (int) $r['user_id'] : null,
         ], $rows);
     }
 
-    /** @return list<array<string,mixed>> messages for the API */
-    public function forApi(): array
+    /**
+     * Messages for the API.
+     * @param array<int,string> $speakerNotes user id => note put before that person's messages
+     *        (tells the AI when someone other than the requester is speaking)
+     * @return list<array<string,mixed>>
+     */
+    public function forApi(array $speakerNotes = []): array
     {
         $out = [];
         foreach ($this->all() as $m) {
-            $out[] = ['role' => $m['role'], 'content' => self::fixEmptyObjects($m['content'])];
+            $content = self::fixEmptyObjects($m['content']);
+            if ($m['role'] === 'user' && $m['user_id'] !== null && isset($speakerNotes[$m['user_id']])) {
+                $content = [['type' => 'text', 'text' => $speakerNotes[$m['user_id']]], ...$content];
+            }
+            $out[] = ['role' => $m['role'], 'content' => $content];
         }
         return $out;
     }
 
-    /** @param list<array<string,mixed>> $content */
-    public function append(string $role, array $content): int
+    /** User ids (other than $ownerId) who typed messages in this conversation. @return list<int> */
+    public function otherSpeakers(int $ownerId): array
+    {
+        $ids = [];
+        foreach ($this->all() as $m) {
+            if ($m['user_id'] !== null && $m['user_id'] !== $ownerId) {
+                $ids[$m['user_id']] = true;
+            }
+        }
+        return array_keys($ids);
+    }
+
+    /** @param list<array<string,mixed>> $content @param int|null $userId who typed it (chat messages only) */
+    public function append(string $role, array $content, ?int $userId = null): int
     {
         return $this->db->insert('messages', [
             'task_id' => $this->taskId,
             'role' => $role,
             'content' => json_encode($content, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR),
             'created_at' => Clock::now(),
+            'user_id' => $userId,
         ]);
     }
 

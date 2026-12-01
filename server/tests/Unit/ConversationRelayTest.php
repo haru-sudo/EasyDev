@@ -36,6 +36,21 @@ final class ConversationRelayTest extends TestCase
         $this->assertInstanceOf(\stdClass::class, $api[1]['content'][0]['input']);
     }
 
+    public function testAdminTeamMessagesAreMarkedForTheAi(): void
+    {
+        $db = TestDb::create();
+        $c = new Conversation($db, 1);
+        $c->append('user', [['type' => 'text', 'text' => 'make the title blue']], 10);
+        $c->append('assistant', [['type' => 'text', 'text' => 'Done.']]);
+        $c->append('user', [['type' => 'text', 'text' => 'use dark blue instead']], 20);
+        $this->assertSame([20], $c->otherSpeakers(10));
+        $api = $c->forApi([20 => '[admin note]']);
+        $this->assertCount(1, $api[0]['content'], 'the requester\'s message is unchanged');
+        $this->assertSame('[admin note]', $api[2]['content'][0]['text']);
+        $this->assertSame('use dark blue instead', $api[2]['content'][1]['text']);
+        $this->assertSame(20, $c->all()[2]['user_id']);
+    }
+
     public function testRelayStreamsSavesAndRecordsUsage(): void
     {
         $db = TestDb::create();

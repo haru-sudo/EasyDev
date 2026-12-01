@@ -163,6 +163,10 @@ final class Schema
                 ) {ENGINE}',
                 'CREATE INDEX app_requests_user ON app_requests (user_id, updated_at)',
             ],
+            // Who typed each chat message, so the admin team can continue a member's chat visibly.
+            '003_message_authors' => [
+                'ALTER TABLE messages ADD COLUMN user_id {INT} NULL',
+            ],
         ];
     }
 }

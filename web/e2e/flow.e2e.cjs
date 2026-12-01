@@ -88,7 +88,7 @@ async function webhook(event, payload) {
     await page.goto(BASE + '/tasks/new');
     await page.getByText('org/site').waitFor();
     await page.fill('textarea', 'トップページのお知らせに「説明会は毎週金曜日」と書き足したい');
-    await page.click('button:has-text("AIと相談しながら自分で作る")');
+    await page.click('button:has-text("AIとチャットして自分で作る")');
     await shot(page, '03-new-task');
     await page.click('button:has-text("AIに相談する")');
     await page.getByText('よければ「OK」と送ってください').waitFor({ timeout: 15000 });

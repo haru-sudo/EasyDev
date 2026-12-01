@@ -144,7 +144,7 @@ Open **New change** and pick what fits:
 | You want to… | Choose | What happens |
 |---|---|---|
 | get something fixed or added, without doing it yourself | Fix or extend an existing system → **Just send a request** | The AI prepares a proposal and submits it for review. Results arrive on screen and on Slack. |
-| work on it yourself with the AI | Fix or extend an existing system → **Build it together with the AI** | Plan → OK → edit → preview → submit for review |
+| work on it yourself with the AI | Fix or extend an existing system → **Chat with the AI and build it yourself** | Plan → OK → edit → preview → submit for review |
 | get new software | **Ask for new software** | The AI drafts a spec; after the admin team approves it, the AI builds the first version. |
 
 If the reviewer asks for changes, press **Ask the AI to fix this** under **Review**; the fix is added to the same review.

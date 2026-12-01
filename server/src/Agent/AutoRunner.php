@@ -120,7 +120,7 @@ final class AutoRunner
             $conv->append('user', $conv->toolResultBlocks($results));
         }
 
-        $relay = new Relay($this->app->gateway(), $this->app->settings(), $this->app->usage());
+        $relay = new Relay($this->app->gateway(), $this->app->settings(), $this->app->usage(), $this->app->users());
         $final = $relay->run($task, $repo, $user, $conv, Submitter::policy($task, $repo)->protectedPatterns(), false, static function (): void {
         });
         $db->update('tasks', ['auto_steps' => (int) $task['auto_steps'] + 1, 'updated_at' => Clock::now()], 'id = ?', [$taskId]);

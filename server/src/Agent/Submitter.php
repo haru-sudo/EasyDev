@@ -71,7 +71,7 @@ final class Submitter
         $task = array_merge($task, $update);
         $db->insertIgnore('pr_events', ['task_id' => $task['id'], 'type' => 'submitted', 'actor' => $actor['name'], 'body' => $message, 'url' => $task['pr_url'], 'dedupe_key' => 'submit:' . $sha, 'created_at' => Clock::now()]);
         $count = (int) $db->value("SELECT COUNT(*) FROM pr_events WHERE task_id = ? AND type = 'submitted'", [$task['id']]);
-        $this->app->notifier()->taskSubmitted($task, $count);
+        $this->app->notifier()->taskSubmitted($task, $count, $actor);
         try {
             $task = $this->app->statusSync()->sync($task);
         } catch (\Throwable $e) {

@@ -1,0 +1,62 @@
+# Tests (PHP, UI, end-to-end browser run) and a check that the committed UI build is up to date
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: curl, openssl, sodium, mbstring, pdo_sqlite, phar, zlib
+          tools: composer
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: PHP syntax
+        run: find server dev -name '*.php' -print0 | xargs -0 -n1 php -l > /dev/null
+
+      - name: Composer
+        run: composer install --no-interaction --no-progress --prefer-dist
+
+      - name: PHPUnit
+        run: vendor/bin/phpunit
+
+      - name: UI dependencies
+        working-directory: web
+        run: npm ci
+
+      - name: Type check and unit tests
+        working-directory: web
+        run: |
+          npm run typecheck
+          npm test
+
+      # server/public/app/ is committed (so the repository runs as uploaded); rebuild and make sure nothing changed
+      - name: UI build is up to date
+        # For Dependabot updates the maintainer rebuilds when merging
+        if: github.actor != 'dependabot[bot]'
+        working-directory: web
+        run: |
+          npm run build
+          git diff --exit-code -- ../server/public/app || { echo "::error::After changing web/, run cd web && npm run build and commit server/public/app/ too"; exit 1; }
+
+      - name: Build the demo
+        run: bash demo/build.sh
+
+      - name: End-to-end browser run (fake GitHub and Claude)
+        working-directory: web
+        run: |
+          npx playwright@1.49.1 install --with-deps chromium
+          npm i --no-save playwright@1.49.1
+          node e2e/flow.e2e.cjs

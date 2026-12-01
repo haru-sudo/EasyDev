@@ -1,0 +1,98 @@
+# Deploy to your server (e.g. shared hosting) over SSH + rsync.
+#
+# To use it, add these under Settings → Secrets and variables → Actions.
+# Without them, pushing to main does nothing (so forks do not fail).
+#   Secrets:   DEPLOY_HOST, DEPLOY_USER, DEPLOY_SSH_KEY
+#   Variables: DEPLOY_PATH (e.g. /home/xxxx/example.com/public_html/easydev)
+#              DEPLOY_PORT (optional, default 22; Xserver uses 10022)
+#
+# - Changes are detected by checksum.
+# - Anything in .gitignore (settings and DB in server/storage/, …) is not uploaded; the server's copy is kept
+#   (except vendor/, which is installed on Actions and uploaded).
+# - Other files that no longer exist in the repository are deleted on the server (--delete).
+# - Run it manually from the Actions tab with dry_run=true to only see what would change.
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Only show what would change (do not touch the server)"
+        type: boolean
+        default: true
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: ${{ vars.DEPLOY_PATH != '' }}
+    runs-on: ubuntu-latest
+    env:
+      HOST: ${{ secrets.DEPLOY_HOST }}
+      SSH_USER: ${{ secrets.DEPLOY_USER }}
+      PORT: ${{ vars.DEPLOY_PORT || '22' }}
+      DEPLOY_PATH: ${{ vars.DEPLOY_PATH }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          tools: composer
+
+      # Install Composer dependencies such as the Claude API SDK (vendor/ is not in git)
+      - name: Install Composer dependencies
+        run: composer install --no-dev --no-interaction --no-progress --prefer-dist --optimize-autoloader
+
+      - name: Check settings
+        run: |
+          for v in HOST SSH_USER DEPLOY_PATH; do
+            if [ -z "${!v}" ]; then echo "::error::$v is not set"; exit 1; fi
+          done
+          case "$DEPLOY_PATH" in
+            /*/?*) ;;
+            *) echo "::error::DEPLOY_PATH must be an absolute path to a subdirectory: $DEPLOY_PATH"; exit 1 ;;
+          esac
+
+      - name: Set up SSH
+        env:
+          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          for i in 1 2 3 4 5; do
+            if ssh-keyscan -T 15 -p "$PORT" "$HOST" > ~/.ssh/known_hosts 2>/dev/null && [ -s ~/.ssh/known_hosts ]; then
+              exit 0
+            fi
+            echo "ssh-keyscan failed (attempt $i), retrying"
+            sleep $((i * 5))
+          done
+          echo "::error::Could not get the host key of $HOST:$PORT"
+          exit 1
+
+      - name: Rsync
+        run: |
+          DRY=""
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.dry_run }}" = "true" ]; then
+            DRY="--dry-run"
+            echo "::notice::Dry run: the server is not changed"
+          fi
+          rsync -rlpvz --checksum --delete $DRY --itemize-changes \
+            --chmod=D705,F604 \
+            --exclude='.git/' \
+            --exclude='.github/' \
+            --exclude='.gitignore' \
+            --exclude='/web/' \
+            --exclude='/demo/' \
+            --exclude='/dev/' \
+            --exclude='/examples/' \
+            --exclude='/server/tests/' \
+            --include='/vendor/***' \
+            --exclude-from=.gitignore \
+            -e "ssh -i ~/.ssh/deploy_key -p $PORT" \
+            ./ "$SSH_USER@$HOST:${DEPLOY_PATH%/}/"

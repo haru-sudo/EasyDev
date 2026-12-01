@@ -1,0 +1,22 @@
+name: Feature request
+description: An idea that would make EasyDev more useful or easier to use
+title: "[Feature] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      placeholder: e.g. Previews do not work on phones
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would help
+    validations:
+      required: true
+  - type: textarea
+    id: other
+    attributes:
+      label: Anything else (alternatives you considered, similar tools, …)

@@ -1,0 +1,5 @@
+setup: npm install
+preview:
+  type: slack-bot
+  command: npm start
+  port: 3000

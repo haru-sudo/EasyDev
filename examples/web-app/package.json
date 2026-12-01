@@ -1,0 +1,12 @@
+{
+  "name": "team-site-example",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Example team website for trying EasyDev previews (no dependencies)",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js",
+    "seed:demo": "node scripts/seed-demo.js",
+    "test": "node --test"
+  }
+}

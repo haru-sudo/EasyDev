@@ -1,0 +1,8 @@
+# EasyDev preview settings (see docs/preview.md)
+preview:
+  type: web
+  command: npm run dev
+  port: 3000
+  seed: npm run seed:demo
+  env:
+    DEMO_MODE: "1"

@@ -1,0 +1,13 @@
+{
+  "name": "team-slack-bot-example",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Example Bolt for JavaScript bot for trying EasyDev's Slack preview",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js"
+  },
+  "dependencies": {
+    "@slack/bolt": "^4.1.0"
+  }
+}

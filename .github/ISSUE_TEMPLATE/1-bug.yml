@@ -1,0 +1,65 @@
+name: Bug report
+description: Something does not work, looks wrong, or a pull request is not created
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report! English or Japanese is fine.
+        **Do not include API keys, tokens, email addresses, names or other secrets/personal data.** Redact screenshots before attaching them.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: Which screen, what you did, and what happened
+      placeholder: e.g. Pressing "Submit for review" showed an error and no pull request was created
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open …
+        2. Press …
+        3. An error appears
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where did it happen?
+      options:
+        - On my own server
+        - Locally (php -S)
+        - The demo (GitHub Pages)
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: Environment
+      description: Browser, OS, PHP version, hosting provider — whatever you know
+      placeholder: e.g. Chrome 140 / Windows 11 / PHP 8.2 / Xserver
+  - type: textarea
+    id: log
+    attributes:
+      label: Error message or logs
+      description: Messages shown on screen or from the server's error log (remove secrets and personal data)
+      render: text
+  - type: checkboxes
+    id: check
+    attributes:
+      label: Checks
+      options:
+        - label: This report contains no secrets or personal data
+          required: true
+        - label: I searched for an existing issue about this
+          required: true

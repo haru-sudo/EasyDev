@@ -1,0 +1,100 @@
+@import 'tailwindcss';
+
+@custom-variant dark (@media (prefers-color-scheme: dark));
+
+@theme {
+  --color-brand-50: #eef5ff;
+  --color-brand-100: #d9e8ff;
+  --color-brand-500: #2f6fdb;
+  --color-brand-600: #2459b8;
+  --color-brand-700: #1d4791;
+
+  --font-sans: 'Hiragino Sans', 'Noto Sans JP', system-ui, sans-serif;
+}
+
+/*
+  The default border color has changed to `currentcolor` in Tailwind CSS v4,
+  so we've added these compatibility styles to make sure everything still
+  looks the same as it did with Tailwind CSS v3.
+
+  If we ever want to remove these styles, we need to add an explicit border
+  color utility to any element that depends on these defaults.
+*/
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentcolor);
+  }
+}
+
+@utility btn {
+  @apply inline-flex whitespace-nowrap items-center justify-center gap-1.5 rounded-lg px-3.5 py-2 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-50;
+}
+
+@utility btn-primary {
+  @apply btn bg-brand-500 text-white hover:bg-brand-600;
+}
+
+@utility btn-secondary {
+  @apply btn border border-slate-300 bg-white text-slate-800 hover:bg-slate-50 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700;
+}
+
+@utility btn-danger {
+  @apply btn bg-red-600 text-white hover:bg-red-700;
+}
+
+@utility btn-ghost {
+  @apply btn text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800;
+}
+
+@utility card {
+  @apply rounded-xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-700 dark:bg-slate-900;
+}
+
+@utility input {
+  @apply w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-hidden focus:border-brand-500 focus:ring-2 focus:ring-brand-100 dark:border-slate-600 dark:bg-slate-800 dark:focus:ring-brand-700;
+}
+
+@utility label {
+  @apply mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300;
+}
+
+@utility help {
+  @apply mt-1 text-xs text-slate-500 dark:text-slate-400;
+}
+
+@utility prose-chat {
+  & p {
+    @apply my-1.5;
+  }
+  & ul {
+    @apply my-1.5 list-disc pl-5;
+  }
+  & ol {
+    @apply my-1.5 list-decimal pl-5;
+  }
+  & code {
+    @apply rounded-sm bg-slate-100 px-1 py-0.5 text-[0.85em] dark:bg-slate-800;
+  }
+  & pre {
+    @apply my-2 overflow-x-auto rounded-lg bg-slate-900 p-3 text-xs text-slate-100;
+  }
+  & pre code {
+    @apply bg-transparent p-0;
+  }
+  & h1 {
+    @apply mb-1 mt-3 font-semibold;
+  }
+  & h2 {
+    @apply mb-1 mt-3 font-semibold;
+  }
+  & h3 {
+    @apply mb-1 mt-3 font-semibold;
+  }
+  & a {
+    @apply text-brand-600 underline;
+  }
+}

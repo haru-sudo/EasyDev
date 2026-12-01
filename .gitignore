@@ -1,0 +1,10 @@
+node_modules/
+vendor/
+server/storage/*
+!server/storage/.gitignore
+!server/storage/.htaccess
+server/.phpunit.cache/
+_site/
+.DS_Store
+.phpunit.cache/
+*.tsbuildinfo

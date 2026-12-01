@@ -1,0 +1,9 @@
+# Issues must be created from a template
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/haru-sudo/EasyDev/security/advisories/new
+    about: Please report vulnerabilities privately here, not in a public issue.
+  - name: Demo
+    url: https://haru-sudo.github.io/EasyDev/
+    about: Try the app with fictional data (runs entirely in your browser).

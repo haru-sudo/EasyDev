@@ -1,0 +1,22 @@
+# EasyDev - used when the repository is uploaded as-is into a web folder (e.g. public_html/easydev/).
+# If you can point the document root at server/public, this file is not used.
+Options -Indexes
+RewriteEngine On
+
+# Never serve server-side code, data or development files directly:
+#   vendor/          Composer dependencies
+#   server/src/      PHP code
+#   server/storage/  settings (encryption key), SQLite, sessions
+#   server/tests/    tests
+#   web/ demo/ examples/ docs/ dev/  development files and documentation
+RewriteRule ^(vendor|web|demo|examples|docs|dev|node_modules|_site)(/|$) - [F,L]
+RewriteRule ^server/(src|storage|tests)(/|$) - [F,L]
+RewriteRule ^server/cron\.php$ - [F,L]
+
+<FilesMatch "(^composer\.(json|lock)$|^phpunit\.xml|\.(md|sh|yml|yaml|lock|sqlite|log|ini)$)">
+    Require all denied
+</FilesMatch>
+
+# Everything else goes to server/public/ (static files as they are, the rest to index.php)
+RewriteCond %{REQUEST_URI} !/server/public/
+RewriteRule ^(.*)$ server/public/$1 [L]

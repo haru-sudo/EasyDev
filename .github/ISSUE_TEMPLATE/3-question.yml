@@ -1,0 +1,17 @@
+name: Question
+description: About installing, configuring or using EasyDev
+title: "[Question] "
+labels: ["question"]
+body:
+  - type: textarea
+    id: question
+    attributes:
+      label: Your question
+      description: What you could not find in the README or docs/
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: Environment
+      placeholder: e.g. Xserver / PHP 8.2 / Sign in with Slack

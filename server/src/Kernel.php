@@ -145,7 +145,9 @@ final class Kernel
     public static function securityHeaders(): void
     {
         header('X-Content-Type-Options: nosniff');
-        header('Referrer-Policy: same-origin');
+        // Cross-origin requests must carry our origin: StackBlitz answers 404 to the
+        // WebContainer start-up frame when it cannot see which site is asking.
+        header('Referrer-Policy: strict-origin-when-cross-origin');
         header('X-Frame-Options: SAMEORIGIN');
         // Required by WebContainers (SharedArrayBuffer).
         header('Cross-Origin-Opener-Policy: same-origin');

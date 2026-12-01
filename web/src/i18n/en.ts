@@ -107,6 +107,8 @@ const en: Messages = {
     autoFailed: 'The AI could not prepare a proposal: {{error}}', autoRetry: 'Let the AI try again',
     autoContinue: 'To keep refining it by chat, write below and send.',
     loadingRepo: 'Preparing the project files…', loadingSandbox: 'Starting the sandbox…',
+    sandboxInsecure: 'Commands and live previews only work when this page is opened over https://. Please reopen {{url}}. You can still edit files and see mock-up previews.',
+    sandboxFailed: 'Commands and live previews could not be started ({{error}}). If reloading the page does not help, tell your admin team. You can still edit files and see mock-up previews.',
     sandboxUnavailable: 'Commands and live previews are not available in this browser (use Chrome or Edge). You can still edit files and see mock-up previews.',
     chat: 'Chat', changes: 'Changes', preview: 'Preview', review: 'Review',
     inputPlaceholder: 'Tell the AI what you want (Shift+Enter for a new line)', send: 'Send', stop: 'Stop', approvePlan: 'OK, go ahead',

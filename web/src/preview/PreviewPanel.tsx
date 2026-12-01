@@ -61,7 +61,17 @@ export default function PreviewPanel({ agent, state, onAskMock }: { agent: TaskA
       </div>
       {error && <div className="p-2"><Alert kind="warn">{t('preview.configError', { error })}</Alert></div>}
       {state.sandbox === 'booting' && <div className="flex items-center gap-2 p-3 text-xs text-slate-500"><Spinner className="h-3 w-3" /> {t('task.loadingSandbox')}</div>}
-      {(state.sandbox === 'unsupported' || state.sandbox === 'failed') && <div className="p-3"><Alert kind="warn">{t('task.sandboxUnavailable')}</Alert></div>}
+      {(state.sandbox === 'unsupported' || state.sandbox === 'failed') && (
+        <div className="p-3">
+          <Alert kind="warn">
+            {state.sandbox === 'failed'
+              ? t('task.sandboxFailed', { error: state.sandboxReason ?? '' })
+              : state.sandboxReason === 'insecure'
+                ? t('task.sandboxInsecure', { url: `https://${location.host}${location.pathname}` })
+                : t('task.sandboxUnavailable')}
+          </Alert>
+        </div>
+      )}
       {busy && <div className="flex items-center gap-2 px-3 py-2 text-sm text-slate-600"><Spinner /> {t(`preview.phase.${phase}`)}</div>}
       {phase === 'error' && <div className="p-3"><Alert kind="error">{t('preview.phase.error')}: {runnerState?.error}</Alert></div>}
       {showLogs && runnerState && <pre className="max-h-48 overflow-auto bg-slate-900 p-2 font-mono text-[11px] text-slate-200">{runnerState.log || '…'}</pre>}

@@ -7,6 +7,11 @@ export function sandboxSupported(): boolean {
   return typeof window !== 'undefined' && window.crossOriginIsolated === true && typeof SharedArrayBuffer !== 'undefined';
 }
 
+/** Why sandboxSupported() is false: cross-origin isolation only works on https (or localhost). */
+export function sandboxUnsupportedReason(): 'insecure' | 'browser' {
+  return typeof window !== 'undefined' && window.isSecureContext === false ? 'insecure' : 'browser';
+}
+
 /** Optional StackBlitz WebContainer API key (required by StackBlitz for some commercial deployments). */
 export function setSandboxApiKey(key: string | null | undefined) {
   if (key) configureAPIKey(key);

@@ -2,7 +2,7 @@ import type { WebContainer } from '@webcontainer/api';
 import { ApiError, get, postSse, put, url } from '../lib/api';
 import type { ChatMessage, ContentBlock, TaskDetail } from '../lib/types';
 import { gunzip, parseTar } from '../sandbox/tar';
-import { bootSandbox, sandboxSupported, toTree, writeSandboxFile } from '../sandbox/webcontainer';
+import { bootSandbox, sandboxSupported, sandboxUnsupportedReason, toTree, writeSandboxFile } from '../sandbox/webcontainer';
 import { fromBase64, toBase64, Workspace } from '../sandbox/workspace';
 import { executeTool, WRITE_TOOLS, type ToolCall, type ToolOutcome } from './tools';
 
@@ -16,6 +16,8 @@ export interface AgentState {
   phase: Phase;
   loadError: string | null;
   sandbox: 'unsupported' | 'booting' | 'ready' | 'failed';
+  /** Why commands/live previews are unavailable: the page is not on https, the browser lacks support, or the start-up error. */
+  sandboxReason: 'insecure' | 'browser' | string | null;
   messages: ChatMessage[];
   busy: boolean;
   streaming: StreamingState | null;
@@ -51,6 +53,7 @@ export class TaskAgent {
       phase: 'loading',
       loadError: null,
       sandbox: sandboxSupported() ? 'booting' : 'unsupported',
+      sandboxReason: sandboxSupported() ? null : sandboxUnsupportedReason(),
       messages: detail.messages,
       busy: false,
       streaming: null,
@@ -102,7 +105,7 @@ export class TaskAgent {
           return wc;
         } catch (e) {
           console.error(e);
-          this.set({ sandbox: 'failed' });
+          this.set({ sandbox: 'failed', sandboxReason: (e as Error)?.message || String(e) });
           return null;
         }
       })();

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace EasyDev\Claude;
 
+use EasyDev\Auth\Users;
 use EasyDev\Support\Settings;
 
 /**
@@ -16,6 +17,7 @@ final class Relay
         private ModelGateway $gateway,
         private Settings $settings,
         private Usage $usage,
+        private ?Users $users = null,
     ) {}
 
     /**
@@ -39,7 +41,7 @@ final class Relay
                 'text' => Prompts::system($repo, $protected, $locale, $canRunCommands, (string) $this->settings->get('site_name'), $mode, $kind),
             ]],
             'tools' => Tools::definitions($canRunCommands && $mode !== 'auto', $mode !== 'auto'),
-            'messages' => $conv->forApi(),
+            'messages' => $conv->forApi($this->speakerNotes($task, $conv)),
             'cacheControl' => ['type' => 'ephemeral'],
         ];
 
@@ -96,5 +98,26 @@ final class Relay
             ],
         ]);
         return $final;
+    }
+
+    /**
+     * Admin-team members can continue a member's chat. Mark their messages so the AI knows
+     * the instructions come from the reviewer, not from the requester.
+     * @param array<string,mixed> $task
+     * @return array<int,string>
+     */
+    private function speakerNotes(array $task, Conversation $conv): array
+    {
+        if ($this->users === null) {
+            return [];
+        }
+        $notes = [];
+        foreach ($conv->otherSpeakers((int) $task['user_id']) as $id) {
+            $u = $this->users->find($id);
+            if ($u !== null) {
+                $notes[$id] = '[This message is from ' . $u['name'] . ' of the admin team (who review and merge changes), not from the requester. Follow their instructions.]';
+            }
+        }
+        return $notes;
     }
 }

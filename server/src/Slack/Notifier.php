@@ -61,18 +61,19 @@ class Notifier
         $this->send($user, 'ci_failed', sprintf('task:%d:ci_failed:%s', $task['id'], $task['head_sha'] ?? ''), $text, $task);
     }
 
-    /** @param array<string,mixed> $task */
-    public function taskSubmitted(array $task, int $commitCount): void
+    /** @param array<string,mixed> $task @param array<string,mixed>|null $actor who submitted (owner, admin, or the AI) */
+    public function taskSubmitted(array $task, int $commitCount, ?array $actor = null): void
     {
         $user = $this->users->find((int) $task['user_id']);
         if ($user === null) {
             return;
         }
-        $key = ($task['mode'] ?? 'chat') === 'auto' && $commitCount === 1 ? 'notify.auto_done' : 'notify.submitted';
-        $text = Lang::t((string) $user['locale'], $key, ['title' => (string) $task['title']]);
+        $byAdmin = $actor !== null && isset($actor['id']) && (int) $actor['id'] !== (int) $user['id'] && ($actor['role'] ?? '') === Users::ROLE_ADMIN;
+        $key = $byAdmin ? 'notify.admin_updated' : (($task['mode'] ?? 'chat') === 'auto' && $commitCount === 1 ? 'notify.auto_done' : 'notify.submitted');
+        $text = Lang::t((string) $user['locale'], $key, ['title' => (string) $task['title'], 'admin' => (string) ($actor['name'] ?? '')]);
         $this->send($user, 'submitted', sprintf('task:%d:submitted:%d', $task['id'], $commitCount), $text, $task);
         foreach ($this->users->admins() as $admin) {
-            if ((int) $admin['id'] === (int) $user['id']) {
+            if ((int) $admin['id'] === (int) $user['id'] || ($byAdmin && (int) $admin['id'] === (int) $actor['id'])) {
                 continue;
             }
             $t = Lang::t((string) $admin['locale'], 'notify.admin_submission', ['user' => (string) $user['name'], 'title' => (string) $task['title']]);

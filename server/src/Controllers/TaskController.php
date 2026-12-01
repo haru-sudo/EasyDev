@@ -166,6 +166,12 @@ final class TaskController extends Controller
         $events = $this->app->db()->all('SELECT type, actor, body, url, path, created_at FROM pr_events WHERE task_id = ? ORDER BY created_at, id', [$task['id']]);
         $owner = $this->app->users()->find((int) $task['user_id']);
         $usage = $this->app->usage();
+        // Messages typed by someone other than the requester (the admin team continuing the chat) show who wrote them.
+        $authors = [];
+        foreach ($conv->otherSpeakers((int) $task['user_id']) as $id) {
+            $u = $this->app->users()->find($id);
+            $authors[$id] = ['name' => (string) ($u['name'] ?? '?'), 'admin' => ($u['role'] ?? '') === Users::ROLE_ADMIN];
+        }
         return Response::json([
             'task' => self::taskSummary($task + ['owner' => $repo['owner'], 'repo_name' => $repo['name']]) + [
                 'request' => $task['request'],
@@ -176,7 +182,8 @@ final class TaskController extends Controller
                 'canEdit' => (int) $task['user_id'] === (int) $user['id'] || $user['role'] === Users::ROLE_ADMIN,
             ],
             'repository' => AdminController::repoAdminView($repo),
-            'messages' => array_map(static fn ($m) => ['id' => $m['id'], 'role' => $m['role'], 'content' => Conversation::fixEmptyObjects($m['content']), 'createdAt' => $m['created_at']], $conv->all()),
+            'messages' => array_map(static fn ($m) => ['id' => $m['id'], 'role' => $m['role'], 'content' => Conversation::fixEmptyObjects($m['content']), 'createdAt' => $m['created_at'], 'author' => $authors[$m['user_id'] ?? 0] ?? null], $conv->all()),
+            'viewer' => ['name' => (string) $user['name'], 'admin' => $user['role'] === Users::ROLE_ADMIN],
             'pendingToolUseIds' => $conv->pendingToolUseIds(),
             'files' => array_map(static fn ($f) => ['path' => $f['path'], 'content' => $f['content'], 'deleted' => (int) $f['deleted'] === 1], $files),
             'events' => array_map(static fn ($e) => $e + ['created_at' => (int) $e['created_at']], $events),
@@ -260,7 +267,7 @@ final class TaskController extends Controller
             if ($last !== null && $last['role'] === 'user') {
                 throw HttpException::badRequest('Previous message has no reply yet; retry it first.', 'retry_needed');
             }
-            $conv->append('user', [['type' => 'text', 'text' => $text]]);
+            $conv->append('user', [['type' => 'text', 'text' => $text]], (int) $user['id']);
         } elseif ($kind === 'tool_results') {
             $results = $req->input('results');
             try {
@@ -282,7 +289,7 @@ final class TaskController extends Controller
         }
         $this->app->db()->update('tasks', ['updated_at' => Clock::now()], 'id = ?', [$task['id']]);
 
-        $relay = new Relay($gateway, $this->app->settings(), $this->app->usage());
+        $relay = new Relay($gateway, $this->app->settings(), $this->app->usage(), $this->app->users());
         $protected = Submitter::policy($task, $repo)->protectedPatterns();
         $canRun = (bool) $req->input('canRunCommands', true);
         // A member continuing an automatic proposal by chat switches the task to chat mode.

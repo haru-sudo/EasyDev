@@ -153,6 +153,7 @@ export default function TaskPage() {
 
   return (
     <div className="flex h-[calc(100vh-3.5rem)] flex-col">
+ {!task.isOwner && task.canEdit && !closed && <div className="border-b border-amber-200 bg-amber-50 px-4 py-1.5 text-xs text-amber-800 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-200">{t('task.adminTakeover', { name: task.userName })}</div>}
       <div className="flex flex-wrap items-center gap-3 border-b border-slate-200 bg-white px-4 py-2.5 dark:border-slate-800 dark:bg-slate-900">
         <Link to="/" className="text-slate-400 hover:text-slate-700">←</Link>
         <div className="min-w-0 flex-1">

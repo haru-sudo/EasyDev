@@ -98,6 +98,8 @@ export interface ChatMessage {
   role: 'user' | 'assistant';
   content: ContentBlock[];
   createdAt: number;
+  /** Set when someone other than the requester typed it (the admin team continuing the chat). */
+  author?: { name: string; admin: boolean } | null;
 }
 
 export interface PrEvent {
@@ -111,6 +113,7 @@ export interface PrEvent {
 
 export interface TaskDetail {
   task: TaskSummary & { request: string; baseSha: string; baseBranch: string; userName: string; isOwner: boolean; canEdit: boolean };
+  viewer?: { name: string; admin: boolean };
   repository: Repository;
   messages: ChatMessage[];
   pendingToolUseIds: string[];

@@ -153,7 +153,9 @@ export class TaskAgent {
   }
 
   private addLocal(role: 'user' | 'assistant', content: ContentBlock[]) {
-    const msg: ChatMessage = { id: -Date.now(), role, content, createdAt: Math.floor(Date.now() / 1000) };
+    const viewer = this.detail?.viewer;
+    const author = role === 'user' && this.detail && !this.detail.task.isOwner && viewer ? viewer : null;
+    const msg: ChatMessage = { id: -Date.now(), role, content, createdAt: Math.floor(Date.now() / 1000), author };
     this.set({ messages: [...this.state.messages, msg] });
   }
 

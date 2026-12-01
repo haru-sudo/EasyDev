@@ -90,8 +90,9 @@ export default function ChatView({ state, onSend, disabled }: { state: AgentStat
             const texts = visibleText(m);
             if (texts.length === 0) return null;
             return (
-              <div key={m.id} className="flex justify-end">
-                <div className="max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-br-sm bg-brand-500 px-4 py-2.5 text-sm text-white">{texts.map((b) => b.text).join('\n')}</div>
+              <div key={m.id} className="flex flex-col items-end">
+                {m.author && <div className="mb-1 text-xs text-slate-500">{m.author.admin ? t('task.authorAdmin', { name: m.author.name }) : m.author.name}</div>}
+                <div className={`max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-br-sm px-4 py-2.5 text-sm text-white ${m.author ? 'bg-amber-600' : 'bg-brand-500'}`}>{texts.map((b) => b.text).join('\n')}</div>
               </div>
             );
           }

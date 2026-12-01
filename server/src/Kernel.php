@@ -86,6 +86,7 @@ final class Kernel
         $r->add('POST', '/api/admin/repositories', $c(AdminController::class, 'addRepository'));
         $r->add('PATCH', '/api/admin/repositories/{id}', $c(AdminController::class, 'updateRepository'));
         $r->add('DELETE', '/api/admin/repositories/{id}', $c(AdminController::class, 'deleteRepository'));
+        $r->add('POST', '/api/admin/repositories/{id}/sync-description', $c(AdminController::class, 'syncRepositoryDescription'));
         $r->add('GET', '/api/admin/slack/manifest', $c(AdminController::class, 'slackManifest'));
         $r->add('POST', '/api/admin/slack/test', $c(AdminController::class, 'slackTest'));
 
